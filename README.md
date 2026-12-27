@@ -30,6 +30,16 @@ Screenshots show developer-prepared kingdoms at different ages. The normal game 
 | Future | |
 | ![Future](media/future.webp) | |
 
+## Regional frontier
+
+Additional in-game views from the connected world.
+
+| Desert | Jungle |
+| --- | --- |
+| ![Desert](media/desert.webp) | ![Jungle](media/jungle.webp) |
+| Marsh | |
+| ![Marsh](media/marsh.webp) | |
+
 ## Android installation and verification
 
 The APK is an early test build. Open the downloaded file on Android to install. Android may ask you to allow installations from the app used to download it. Physical-device testing is still in progress.
