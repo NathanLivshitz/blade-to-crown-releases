@@ -1,27 +1,39 @@
 # Blade to Crown
 
-**Explore. Build. Command. Rise.**
+**Explore · Build · Command · Rise**
 
-A mobile-friendly kingdom adventure. Gather resources, build your settlement, train an army and explore a connected world of rival kingdoms.
+Build a kingdom, train your army and discover rival settlements in a connected world.
 
-![Blade to Crown gameplay](media/desktop.png)
+![Future kingdom](media/future.webp)
 
-## Download for Android
+## Downloads
 
-[**Download the signed Android test APK**](https://github.com/NathanLivshitz/blade-to-crown-releases/releases/download/v0.1.0/Blade-to-Crown-0.1.0.apk)
+### Android
 
-Open the release page to review version notes and the SHA-256 checksum. Download the APK on your Android device, then open it to install. Android may ask you to allow installations from the app you used to download it. Only install files from this official release page.
+[**Download Blade-to-Crown.apk**](https://github.com/NathanLivshitz/blade-to-crown-releases/releases/download/v0.1.0/Blade-to-Crown-0.1.0.apk)
 
-[All releases and checksums](https://github.com/NathanLivshitz/blade-to-crown-releases/releases)
+### iPhone and browser
 
-## Play on a phone
+[**Play Blade to Crown in your browser**](https://nathanlivshitz.github.io/blade-to-crown-releases/game/)
 
-Rotate to landscape. Use the left joystick to move and the action buttons to interact and fight. Tap your cabin to build and use the Development bar to track objectives.
+On iPhone, open the browser link in Safari. You can use Share → Add to Home Screen for a shortcut. An internet connection is required to load the game.
 
-![Landscape gameplay](media/landscape.png)
+## Kingdom gallery
 
-## About this release
+Screenshots show developer-prepared kingdoms at different ages. The normal game begins with a small settlement and expands through play.
 
-Version 0.1.0 is an early Android test build. Physical-device installation and update testing are still pending. No ads are included. This repository contains release information and downloads; development takes place in a private repository.
+| Beginning | Medieval |
+| --- | --- |
+| ![Beginning](media/beginning.webp) | ![Medieval](media/medieval.webp) |
+| Renaissance | Industrial |
+| ![Renaissance](media/renaissance.webp) | ![Industrial](media/industrial.webp) |
+| Future | |
+| ![Future](media/future.webp) | |
+
+## Android installation and verification
+
+The APK is an early test build. Open the downloaded file on Android to install. Android may ask you to allow installations from the app used to download it. Physical-device testing is still in progress.
+
+The SHA256.txt file contains the APK's checksum. It can be used to verify that a download matches the published file. [Release notes and files](https://github.com/NathanLivshitz/blade-to-crown-releases/releases/tag/v0.1.0)
 
 Made by Nathan Livshitz.

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#111d19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Blade to Crown">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="icon" href="data:,">
+    <title>Blade to Crown</title>
+    <script type="module" crossorigin src="./assets/index-CvxCRY2J.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DPfrlE0r.css">
+  </head>
+  <body>
+    <main class="layout">
+      <section class="stage" aria-labelledby="game-title">
+        <section id="main-menu" class="main-menu" aria-label="Main menu">
+          <div class="menu-brand">
+            <h2>Blade to Crown</h2>
+            <p class="menu-credit">Made by Nathan Livshitz</p>
+          </div>
+          <p id="save-status" role="status">Preparing local saves…</p>
+          <button id="export-save" type="button" hidden>Export damaged save data</button>
+          <div class="menu-actions">
+            <button id="continue-run" type="button" disabled>Continue Run</button>
+            <button id="new-run" type="button">New Run</button>
+            <button id="open-settings" type="button">Settings</button>
+          </div>
+          <section id="settings-panel" hidden>
+            <h3>Audio settings</h3>
+            <label>Sound <input id="master-volume" type="range" min="0" max="100" value="100"></label>
+            <label>Music <input id="music-volume" type="range" min="0" max="100" value="80"></label>
+            <label>Effects <input id="effects-volume" type="range" min="0" max="100" value="80"></label>
+            <button id="settings-back" type="button">Back</button>
+          </section>
+        </section>
+        <div id="world" class="world" aria-hidden="true"></div>
+        <header class="hud">
+          <div class="identity">
+            <h1 id="game-title" hidden>Blade to Crown</h1>
+            <p hidden class="where"><span id="region-name">Bastion Clearing</span> · <span id="territory-name">controlled</span></p>
+            <p hidden><span id="age">Beginning</span> · Seals <output id="seals">0/3</output> · <span id="coordinates"></span></p>
+            <div class="hero-vitals">
+              <div class="hero-bars">
+                <div class="hero-meter health-meter" aria-label="Health"><i id="health-fill"></i><output aria-label="HP" id="hp" aria-live="off">100</output></div>
+                <div class="hero-meter energy-meter" aria-label="Power"><i id="energy-fill"></i><output aria-label="Energy" id="energy" aria-live="off">100</output></div>
+              </div>
+              <div class="life-pips" title="Resurrection charges" aria-label="Resurrection charges"><i></i><i></i><i></i><output id="charges" class="sr-only">3</output></div>
+            </div>
+            <div class="vitals resource-vitals" aria-label="Resources">
+              <span title="Gold" class="crest-stat"><i class="stat-Gold" aria-hidden="true"></i><output aria-label="Gold" id="gold" aria-live="off">100</output></span>
+              <span title="Wood" class="crest-stat"><i class="stat-Wood" aria-hidden="true"></i><output aria-label="Wood" id="wood" aria-live="off">40</output></span>
+              <span title="Stone" class="crest-stat"><i class="stat-Stone" aria-hidden="true"></i><output aria-label="Stone" id="stone" aria-live="off">0</output></span>
+              <span title="Food" class="crest-stat"><i class="stat-Food" aria-hidden="true"></i><output aria-label="Food" id="food" aria-live="off">0</output></span>
+              <span title="Iron" class="crest-stat"><i class="stat-Iron" aria-hidden="true"></i><output aria-label="Iron" id="iron">0</output></span>
+            </div>
+            <span hidden><output aria-label="Bastion HP" id="bastion-hp">300</output></span>
+          </div>
+          <div class="controls">
+            <div hidden class="clock" role="timer" aria-label="Simulation time">
+              <span>Sim time</span>
+              <output id="clock" aria-live="off">00:00</output>
+            </div>
+            <button type="button" hidden id="debug" aria-label="Toggle debug FPS" aria-pressed="false">FPS</button>
+            <button type="button" id="pause" aria-label="Pause or resume" class="pause">Pause</button>
+          </div>
+        </header>
+        <div class="debug-readout" id="fps" hidden></div>
+        <p id="save-alert" class="save-alert" role="alert" hidden></p>
+        <p id="base-alert" class="base-alert" role="alert" hidden></p>
+        <div class="feedback">
+          <p id="boss-status" hidden><span id="boss-label"></span><progress id="boss-health" aria-label="Boss health"></progress></p>
+          <p id="dungeon-room" hidden></p>
+          <p id="victory" hidden>Future reached</p>
+          <p id="campaign-note" role="status" hidden></p>
+        </div>
+        <p class="pause-banner" id="paused" role="status"></p>
+        <button id="save-exit" class="save-exit" type="button" hidden>Save and exit</button>
+        <div class="joystick" id="joystick" aria-hidden="true">
+          <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+        <svg class="action-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <symbol id="icon-sword" viewBox="0 0 24 24"><path d="m4 20 3-3m-2-4 6 6m-3-4L18 4l3-1-1 4-10 11"/></symbol>
+          <symbol id="icon-rifle" viewBox="0 0 24 24">
+            <path d="M1.5 13.5 6 11.8 8 10h9.4V8.8h5.1v2.1h-5.6l-1.2 2H13l-1 3.7H9.6l.6-3H8l-3.6 3.5-2.9.4z M10 9V7.7h3.8V9z"
+              fill="currentColor" stroke="currentColor" stroke-width=".55"/>
+            <path d="M12.8 13.5h2l-.6 1.5h-1.7" fill="none" stroke="currentColor" stroke-width=".9"/>
+          </symbol>
+          <symbol id="icon-hammer" viewBox="0 0 24 24"><path d="m4 21 10-11m-3-4 4-4 7 7-4 4z"/></symbol>
+          <symbol id="icon-axe" viewBox="0 0 24 24"><path d="M5 21 16 3m-3 4c4 0 6 2 8 4l-4 5c-1-4-4-5-7-5"/></symbol>
+          <symbol id="icon-pick" viewBox="0 0 24 24"><path d="M5 21 17 5M4 9c5-5 12-6 18 0-7-2-13-2-18 0z"/></symbol>
+          <symbol id="icon-hand" viewBox="0 0 24 24"><path d="M7 13V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v8c0 5-3 7-7 7-3 0-5-2-8-7-1-2 1-4 3-2z"/></symbol>
+          <symbol id="icon-squad" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-3c0-4 3-6 7-6s7 2 7 6v3m0-16c4 0 5 6 1 7m1 2c3 1 4 3 4 7"/></symbol>
+        </svg>
+        <div class="actions">
+          <button id="squad" class="round-action" type="button" aria-label="Squad" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#icon-squad"/></svg></button>
+          <button id="build-toggle" type="button" aria-expanded="false" aria-controls="build-panel" hidden>Build</button>
+          <button id="interact" class="round-action" type="button" hidden><svg aria-hidden="true"><use id="interact-icon" href="#icon-hand"/></svg><span id="interact-label" class="sr-only">Interact</span></button>
+          <button id="attack" class="combat-button round-action" type="button" aria-label="Attack" title="Tap to attack. Hold and release for Special, or heavy attack when unavailable."><svg aria-hidden="true"><use id="attack-icon" href="#icon-sword"/></svg><small id="attack-state" class="sr-only">Tap / hold</small></button>
+        </div>
+        <button id="skill-toggle" class="skill-toggle" type="button" aria-controls="field-guide" aria-expanded="false" hidden>
+          <span id="skill-label">Development</span><progress id="skill-progress" max="1" value="0"></progress>
+        </button>
+        <section id="field-guide" class="field-guide" role="dialog" aria-labelledby="guide-title" hidden>
+          <header><h2 id="guide-title">Development</h2><button id="guide-close" type="button">Close</button></header>
+          <nav class="skill-tabs"><button id="skill-tasks" type="button">Tasks</button><button id="guide-open" type="button">Guide</button></nav>
+          <div id="skill-content"><p id="skill-summary"></p><div id="skill-list"></div>
+            <button id="skill-advance" type="button">Advance age</button><p id="skill-status" role="status"></p>
+          </div>
+          <div id="guide-content" hidden></div>
+        </section>
+        <div id="marquee" hidden></div>
+        <div id="orders" hidden>
+          <header><strong>Squad</strong><button id="orders-close" type="button" aria-label="Close orders">×</button></header>
+          <output id="selected">Drag around troops</output>
+          <button id="unit-follow" type="button">Follow</button><button id="unit-defend" type="button">Defend</button>
+          <button id="unit-patrol" type="button">Patrol</button><button id="unit-retreat" type="button">Back</button>
+          <button id="unit-attack" type="button">Attack</button><button id="unit-target" type="button" hidden>Target</button>
+          <button id="unit-crew" type="button" hidden>Siege</button>
+        </div>
+        <section id="build-panel" class="build-panel forge" aria-labelledby="build-title" hidden>
+          <header class="kingdom-heading">
+            <h2 id="build-title">Kingdom</h2><button id="map-toggle" type="button" aria-expanded="false" aria-controls="map-panel">Atlas</button><div id="build-stock"></div><span id="kingdom-alert"></span>
+            <button type="button" id="capital-tools" hidden>Capital</button>
+            <button type="button" id="build-cancel">Close</button>
+          </header>
+          <div id="build-categories" class="kingdom-tabs" role="group" aria-label="Kingdom views"></div>
+          <section id="capital-pane" hidden>
+            <div class="kingdom-buttons">
+              <button id="capital-build" type="button" hidden>Build</button>
+              <button id="capital-repair" type="button">Repair</button>
+              <button id="capital-advance" type="button">Upgrade age</button>
+              <button id="capital-recruit" type="button" hidden>Recruit</button>
+            </div>
+            <p id="capital-status" role="status"></p>
+          </section>
+          <div id="build-options" class="kingdom-cards" role="group" aria-label="Structures"></div>
+          <section id="blueprint" hidden>
+            <div class="plan-banner"><img id="plan-art" alt=""><div><small id="plan-meta"></small><h3 id="plan-title"></h3><p id="plan-description"></p></div></div>
+            <div class="plan-caption"><strong id="plan-heading"></strong><span id="plan-hp"></span></div>
+            <div id="plan-levels"></div>
+            <div class="plan-foot"><span id="plan-reason"></span><button type="button" id="begin-placement">Choose site</button></div>
+          </section>
+          <button type="button" id="catalog-back" hidden>‹ Buildings</button>
+          <button type="button" id="inspect-map" hidden>View on map</button>
+          <section id="inspect-pane" aria-label="Building inspection" hidden>
+            <label hidden>Nearby building <select id="inspect-select"></select></label>
+            <p id="inspect-text"></p>
+            <div id="inspect-actions" class="kingdom-buttons"></div>
+          </section>
+          <section id="army-pane" aria-label="Army management" hidden>
+            <div class="war-room">
+              <section id="war-desk">
+                <div id="war-shield"></div>
+                <div><select aria-label="Discovered kingdoms" id="war-realm" hidden></select> <strong id="war-title">Expedition</strong><p id="war-intel"></p></div>
+                <div class="war-actions">
+                  <button id="war-peace" type="button">Truce</button>
+                  <button id="war-attack" type="button">Retreat</button>
+                  <button id="war-treaty" type="button">Ally</button>
+                </div>
+              </section>
+              <section id="war-muster">
+                <div><strong>Field army</strong><p id="war-count"></p></div>
+                <div class="war-actions">
+                  <button id="war-formation" type="button" aria-label="Switch marching formation">Ranks</button>
+                  <button id="war-less" type="button" aria-label="Take fewer">−</button>
+                  <output id="war-size">0</output>
+                  <button id="war-more" type="button" aria-label="Take more">+</button>
+                  <button id="war-send" type="button">Muster</button>
+                </div>
+              </section>
+              <div class="war-actions"><button type="button" id="war-engine">Build catapult</button><span id="war-help"></span></div>
+              <output id="war-status" role="status"></output>
+            </div>
+            <p id="army-units"></p>
+            <div id="army-recruiting" class="kingdom-cards" role="group" aria-label="Recruitment"></div>
+            <button id="army-research" type="button">Troop upgrades</button>
+            <div id="army-queue" class="kingdom-buttons" aria-label="Recruitment queue"></div>
+            <div class="kingdom-selects">
+              <label>Group <select id="army-group"><option value="all">Whole army</option></select></label>
+              <label>Post <select id="army-post"></select></label>
+            </div>
+            <div id="army-orders" class="kingdom-buttons" role="group" aria-label="Army orders"></div>
+            <p id="army-status" role="status"></p>
+          </section>
+          <section id="progression-pane" aria-label="Research and equipment" hidden>
+            <div id="progression-views" class="kingdom-tabs" role="group" aria-label="Management views"></div>
+            <p id="progression-intro" class="progression-intro"></p>
+            <div class="progression-tools"><label>Filter <select id="progression-filter"></select></label>
+              <span id="progression-page"></span></div>
+            <div id="progression-cards" class="progression-cards"></div>
+            <div class="progression-pages"><button id="progression-prev" type="button">‹ Previous</button>
+              <button id="progression-next" type="button">Next ›</button></div>
+            <p id="research-progress" role="status"></p>
+            <button type="button" id="research-cancel" hidden>Cancel research</button>
+            <section id="progression-civilization" hidden>
+              <p id="civilization-age"></p><ul id="civilization-requirements"></ul>
+              <p id="civilization-benefits"></p>
+              <button type="button" id="civilization-advance">Advance at the Bastion</button>
+            </section>
+            <p id="progression-status" role="status"></p>
+          </section>
+          <p id="build-status" role="status"></p>
+          <div id="build-angle">
+            <button type="button" id="turn-left" aria-label="Rotate left">↶</button>
+            <input id="angle-slider" type="range" min="0" max="359" step="1" value="0" aria-label="Building angle">
+            <output id="angle-value" for="angle-slider">0°</output>
+            <button type="button" id="turn-right" aria-label="Rotate right">↷</button>
+            <button id="apply-angle" type="button" hidden>Rotate</button>
+          </div>
+          <div id="build-confirmation" class="kingdom-buttons">
+            <button type="button" id="build-place">Place</button>
+            <button type="button" id="upgrade-line" hidden>Upgrade row</button>
+            <button type="button" id="line-gate" hidden>Add gate</button>
+            <button type="button" id="line-reset" hidden>Clear</button>
+          </div>
+        </section>
+        <section id="map-panel" class="campaign-panel map-panel" aria-labelledby="map-title" hidden>
+          <header class="atlas-heading"><h2 id="map-title">Expedition atlas</h2><button id="map-zoom" type="button">Local map</button><button id="map-close" type="button">Close map</button></header>
+          <div class="atlas-pages"><div>
+          <p id="map-status"></p>
+          <canvas id="map-canvas" width="600" height="400" aria-label="Map of discovered terrain">
+            Map of discovered terrain
+          </canvas>
+          <p class="map-legend">B Home · ↗ Transit · ! Quest · ⚔ Hunt · ◆ Hoard · ✦ Shrine · R Ruins</p>
+          </div><article class="fieldbook"><h3>Field journal</h3><div id="field-quests"></div><h3>Hunts &amp; kingdom rewards</h3><div id="field-hunts"></div></article></div>
+        </section>
+        <section id="puzzle-panel" class="campaign-panel puzzle-panel" aria-labelledby="puzzle-title" hidden>
+          <h2 id="puzzle-title"></h2>
+          <div class="puzzle-layout">
+            <div id="puzzle-board"></div>
+            <div class="puzzle-tools">
+              <p id="puzzle-message" role="status"></p>
+              <div id="puzzle-actions" class="puzzle-actions"></div>
+              <details id="puzzle-help">
+                <summary>Hint</summary>
+                <p id="puzzle-hint"></p>
+              </details>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button id="puzzle-reset" type="button">Reset</button>
+            <button id="puzzle-exit" type="button">Leave puzzle</button>
+          </div>
+        </section>
+        <section id="bastion-panel" class="campaign-panel bastion-panel" aria-labelledby="bastion-title" hidden>
+          <h2 id="bastion-title">Bastion</h2>
+          <p id="guard-slots"></p>
+          <div class="panel-footer">
+            <button id="bastion-recruit" type="button">Recruit <small>30g · 10w</small></button>
+            <button id="bastion-repair" type="button">Repair <small>12g · 6w</small></button>
+            <button id="bastion-upgrade" type="button">Civilization</button>
+          </div>
+          <p id="bastion-status" role="status"></p>
+          <div class="kingdom-buttons">
+            <button id="bastion-army" type="button">Army</button>
+            <button id="bastion-exit" type="button">Close</button>
+          </div>
+        </section>
+        <section class="defeat" id="defeat" aria-label="Defeat" hidden>
+          <h2 id="defeat-title">Defeated</h2>
+          <p id="run-summary"></p><button type="button" id="restart">Restart clearing</button>
+        </section>
+        <p class="keyboard-hint">WASD <span>Move</span> <b>·</b> J <span>Attack</span> <b>·</b> Hold J / Q <span>Special</span> <b>·</b> E <span>Interact</span> <b>·</b> Click home <span>Build</span></p>
+      </section>
+      <p class="rotate-hint">Rotate to landscape for a larger play area.</p>
+    </main>
+  </body>
+</html>
