@@ -8,7 +8,7 @@ A mobile-friendly kingdom adventure. Gather resources, build your settlement, tr
 
 ## Download for Android
 
-[**Download the latest signed APK**](https://github.com/NathanLivshitz/blade-to-crown-releases/releases/latest/download/Blade-to-Crown-0.1.0.apk)
+[**Download the signed Android test APK**](https://github.com/NathanLivshitz/blade-to-crown-releases/releases/download/v0.1.0/Blade-to-Crown-0.1.0.apk)
 
 Open the release page to review version notes and the SHA-256 checksum. Download the APK on your Android device, then open it to install. Android may ask you to allow installations from the app you used to download it. Only install files from this official release page.
 
