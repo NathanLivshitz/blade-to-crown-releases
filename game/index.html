@@ -9,12 +9,35 @@
     <meta name="apple-mobile-web-app-title" content="Blade to Crown">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/png" href="./icons/favicon-32.png">
     <title>Blade to Crown</title>
-    <script type="module" crossorigin src="./assets/index-CvxCRY2J.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DPfrlE0r.css">
+    <style>html,body{color:#f7e8c5;background:#111d19;min-height:100%;margin:0}body:not(.app-ready) .layout{visibility:hidden}#boot-screen{z-index:9999;background:#080909;font-family:system-ui,sans-serif;display:block;position:fixed;inset:0;overflow:hidden}#boot-screen .boot-logo{object-fit:contain;width:100%;height:100%;position:absolute;inset:0}#boot-screen .boot-indicator{bottom:max(12px,env(safe-area-inset-bottom));text-align:center;justify-items:center;gap:5px;width:max-content;max-width:90%;display:grid;position:absolute;left:50%;transform:translate(-50%)}#boot-screen p{color:#e5e5e5;margin:0;font-size:clamp(11px,1.5vw,16px)}#boot-screen .boot-progress{background:#303030;border-radius:8px;width:min(160px,45vw);height:3px;overflow:hidden}#boot-screen .boot-progress:after{content:"";background:#eee;border-radius:8px;width:35%;height:100%;animation:1.4s ease-in-out infinite alternate boot-progress;display:block}#boot-retry{color:#fff;background:#222;border:1px solid #aaa;border-radius:8px;padding:8px 16px}#boot-retry[hidden],.app-ready #boot-screen{display:none}@keyframes boot-progress{to{transform:translate(185%)}}@media (prefers-reduced-motion:reduce){#boot-screen .boot-progress:after{animation:none}}</style>
+    <script>
+      var bladeStyleChecks=0
+      window.addEventListener('blade-ready',function reveal(){
+        if(getComputedStyle(document.documentElement).getPropertyValue('--blade-ui-ready').trim()==='1')
+          document.body.classList.add('app-ready')
+        else if(bladeStyleChecks++<150)setTimeout(reveal,100)
+      },{once:true})
+      setTimeout(function(){
+          if(document.body.classList.contains('app-ready'))return
+          document.getElementById('boot-status').textContent='Loading is taking longer than expected. You can retry.'
+          document.getElementById('boot-retry').hidden=false
+      },15000)
+    </script>
+    <script type="module" crossorigin src="./assets/index-I2MMhN-p.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B1_pNNk6.css">
   </head>
   <body>
+    <section id="boot-screen" aria-label="Loading Blade to Crown">
+      <img class="boot-logo" src="./loading-logo.jpg" alt="Metoraf Games">
+      <div class="boot-indicator">
+        <p id="boot-status" role="status">Loading…</p>
+        <div class="boot-progress" aria-hidden="true"></div>
+        <button id="boot-retry" type="button" hidden onclick="location.reload()">Retry</button>
+      </div>
+      <noscript>JavaScript is required to play Blade to Crown.</noscript>
+    </section>
     <main class="layout">
       <section class="stage" aria-labelledby="game-title">
         <section id="main-menu" class="main-menu" aria-label="Main menu">
@@ -48,7 +71,7 @@
                 <div class="hero-meter health-meter" aria-label="Health"><i id="health-fill"></i><output aria-label="HP" id="hp" aria-live="off">100</output></div>
                 <div class="hero-meter energy-meter" aria-label="Power"><i id="energy-fill"></i><output aria-label="Energy" id="energy" aria-live="off">100</output></div>
               </div>
-              <div class="life-pips" title="Resurrection charges" aria-label="Resurrection charges"><i></i><i></i><i></i><output id="charges" class="sr-only">3</output></div>
+              <div class="life-pips" title="Lives remaining" aria-label="Lives remaining"><i></i><i></i><i></i><output id="charges" class="sr-only">3</output></div>
             </div>
             <div class="vitals resource-vitals" aria-label="Resources">
               <span title="Gold" class="crest-stat"><i class="stat-Gold" aria-hidden="true"></i><output aria-label="Gold" id="gold" aria-live="off">100</output></span>
@@ -76,6 +99,7 @@
           <p id="dungeon-room" hidden></p>
           <p id="victory" hidden>Future reached</p>
           <p id="campaign-note" role="status" hidden></p>
+          <p id="squad-target-hint" role="status" hidden></p>
         </div>
         <p class="pause-banner" id="paused" role="status"></p>
         <button id="save-exit" class="save-exit" type="button" hidden>Save and exit</button>
@@ -96,7 +120,15 @@
           <symbol id="icon-squad" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-3c0-4 3-6 7-6s7 2 7 6v3m0-16c4 0 5 6 1 7m1 2c3 1 4 3 4 7"/></symbol>
         </svg>
         <div class="actions">
+          <div class="squad-control">
           <button id="squad" class="round-action" type="button" aria-label="Squad" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#icon-squad"/></svg></button>
+          <div id="orders" role="group" aria-label="Squad commands" hidden>
+            <button id="orders-close" type="button" aria-label="Close orders">×</button>
+            <output id="selected" class="sr-only" aria-live="polite">Drag around troops</output>
+            <button id="unit-follow" type="button">Follow</button><button id="unit-defend" type="button">Defend</button>
+            <button id="unit-retreat" type="button">Back</button><button id="unit-attack" type="button" aria-pressed="false">Attack</button>
+          </div>
+          </div>
           <button id="build-toggle" type="button" aria-expanded="false" aria-controls="build-panel" hidden>Build</button>
           <button id="interact" class="round-action" type="button" hidden><svg aria-hidden="true"><use id="interact-icon" href="#icon-hand"/></svg><span id="interact-label" class="sr-only">Interact</span></button>
           <button id="attack" class="combat-button round-action" type="button" aria-label="Attack" title="Tap to attack. Hold and release for Special, or heavy attack when unavailable."><svg aria-hidden="true"><use id="attack-icon" href="#icon-sword"/></svg><small id="attack-state" class="sr-only">Tap / hold</small></button>
@@ -113,14 +145,6 @@
           <div id="guide-content" hidden></div>
         </section>
         <div id="marquee" hidden></div>
-        <div id="orders" hidden>
-          <header><strong>Squad</strong><button id="orders-close" type="button" aria-label="Close orders">×</button></header>
-          <output id="selected">Drag around troops</output>
-          <button id="unit-follow" type="button">Follow</button><button id="unit-defend" type="button">Defend</button>
-          <button id="unit-patrol" type="button">Patrol</button><button id="unit-retreat" type="button">Back</button>
-          <button id="unit-attack" type="button">Attack</button><button id="unit-target" type="button" hidden>Target</button>
-          <button id="unit-crew" type="button" hidden>Siege</button>
-        </div>
         <section id="build-panel" class="build-panel forge" aria-labelledby="build-title" hidden>
           <header class="kingdom-heading">
             <h2 id="build-title">Kingdom</h2><button id="map-toggle" type="button" aria-expanded="false" aria-controls="map-panel">Atlas</button><div id="build-stock"></div><span id="kingdom-alert"></span>
@@ -172,7 +196,7 @@
                   <button id="war-send" type="button">Muster</button>
                 </div>
               </section>
-              <div class="war-actions"><button type="button" id="war-engine">Build catapult</button><span id="war-help"></span></div>
+              <div class="war-actions"><button type="button" id="war-engine">Build catapult</button><button type="button" id="war-deploy" hidden>Deploy catapult</button><span id="war-help"></span></div>
               <output id="war-status" role="status"></output>
             </div>
             <p id="army-units"></p>
@@ -267,6 +291,6 @@
         <p class="keyboard-hint">WASD <span>Move</span> <b>·</b> J <span>Attack</span> <b>·</b> Hold J / Q <span>Special</span> <b>·</b> E <span>Interact</span> <b>·</b> Click home <span>Build</span></p>
       </section>
       <p class="rotate-hint">Rotate to landscape for a larger play area.</p>
-    </main>
+    </main>
   </body>
 </html>
